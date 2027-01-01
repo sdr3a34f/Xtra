@@ -35,9 +35,6 @@ jobs:
         name: apk
         path: app/build/outputs/apk/release/*.apk
 
-    - name: Generate release notes
-      run: git log refs/tags/latest..HEAD --oneline --decorate=no > notes.txt
-
     - name: Update tag
       run: |
         git tag -f latest
