@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
     - name: Checkout sources
       uses: actions/checkout@v7
@@ -36,17 +38,19 @@ jobs:
         path: app/build/outputs/apk/release/*.apk
 
     - name: Update tag
+      if: inputs.publish
       run: |
-        git tag -f latest
-        git push -f origin tag latest
+        git tag --force latest
+        git push --force origin refs/tags/latest
 
-    - name: Delete release
-      continue-on-error: true
+    - name: Publish release
+      if: inputs.publish
       env:
         GH_TOKEN: ${{ github.token }}
-      run: gh release delete latest -y
-
-    - name: Create release
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: gh release create latest --title "Latest" --notes-file notes.txt --latest=true 'app/build/outputs/apk/release/*.apk'
+      run: |
+        if gh release view latest >/dev/null 2>&1; then
+          gh release upload latest 'app/build/outputs/apk/release/*.apk' --clobber
+          gh release edit latest --title "Latest" --latest
+        else
+          gh release create latest --title "Latest" --generate-notes --latest 'app/build/outputs/apk/release/*.apk'
+        fi
