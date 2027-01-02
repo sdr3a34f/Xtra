@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="games">游戏</string>
+    <string name="games">分类</string>
     <string name="popular">热门</string>
     <string name="following">关注</string>
     <string name="downloads">下载</string>
